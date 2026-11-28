@@ -1,0 +1,46 @@
+{
+  "name": "hyper-elements-release-kit",
+  "version": "1.0.0",
+  "description": "Turn one CHANGELOG.md entry into a release email, a web changelog page, a PDF and social cards with Hyper Elements.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "build": "tsx src/build.tsx",
+    "check": "tsx src/check.tsx",
+    "preview": "tsx src/preview.tsx",
+    "typecheck": "tsc -p .",
+    "release": "npm run check && npm run build && npm run preview"
+  },
+  "keywords": [
+    "hyper-elements",
+    "changelog",
+    "release-notes",
+    "email",
+    "pdf",
+    "og-image",
+    "template",
+    "HyperElementsTemplate"
+  ],
+  "dependencies": {
+    "@fontsource/anton": "^5.3.0",
+    "@fontsource/dm-sans": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@hyper-elements/email-clients": "^0.5.3",
+    "@hyper-elements/react": "^0.5.2",
+    "@react-pdf/renderer": "^4.9.2",
+    "@resvg/resvg-js": "^2.6.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "satori": "^0.33.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

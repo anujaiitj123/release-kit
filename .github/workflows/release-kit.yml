@@ -1,0 +1,56 @@
+# Builds the release kit whenever a GitHub release is published, checks it,
+# and attaches the PDF and social cards to the release.
+name: Release Kit
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version from CHANGELOG.md (blank = latest)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Pick the version
+        id: v
+        run: |
+          V="${{ github.event.release.tag_name || inputs.version }}"
+          echo "args=${V:+--version ${V#v}}" >> "$GITHUB_OUTPUT"
+
+      # Exits 1 on any error, including email client problems.
+      - run: npm run check -- ${{ steps.v.outputs.args }}
+
+      - run: npm run build -- ${{ steps.v.outputs.args }}
+
+      - run: npm run preview -- ${{ steps.v.outputs.args }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-kit
+          path: out/
+
+      - name: Attach PDF and cards to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          cp out/light/card.png "out/social-card-${TAG}.png"
+          cp out/light/card-square.png "out/social-square-${TAG}.png"
+          gh release upload "$TAG" out/light/*.pdf "out/social-card-${TAG}.png" "out/social-square-${TAG}.png" --clobber
